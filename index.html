@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Form Entri Troubleshooting IT Support</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--tx:#1b1f24;--mut:#66707c;--bd:#d9dee5;--ac:#2563eb;--ok:#15803d;--er:#b91c1c;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14171b;--card:#1d2127;--tx:#e8ebef;--mut:#98a2af;--bd:#333a43;--ac:#6ea0ff;--ok:#4ade80;--er:#f87171}}
+:root[data-theme="dark"]{--bg:#14171b;--card:#1d2127;--tx:#e8ebef;--mut:#98a2af;--bd:#333a43;--ac:#6ea0ff;--ok:#4ade80;--er:#f87171}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:900px;margin:0 auto;padding:16px}
+h1{font-size:1.35rem;margin:4px 0 2px}
+.sub{color:var(--mut);font-size:.85rem;margin:0 0 12px}
+a{color:var(--ac)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:16px;margin:14px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.full{grid-column:1/-1}
+label{display:block;font-size:.8rem;color:var(--mut);margin-bottom:4px;font-weight:600}
+input,select,textarea{width:100%;padding:9px 10px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit}
+textarea{min-height:64px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--ac)}
+button{font:inherit;padding:9px 16px;border-radius:8px;border:1px solid var(--bd);background:var(--card);color:var(--tx);cursor:pointer}
+button.p{background:var(--ac);border-color:var(--ac);color:#fff;font-weight:600}
+button:disabled{opacity:.5;cursor:not-allowed}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.msg{padding:10px 12px;border-radius:8px;margin:10px 0;border:1px solid var(--bd);background:var(--bg);font-size:.88rem;display:none}
+.msg.ok{color:var(--ok)}.msg.er{color:var(--er)}
+.it{display:grid;grid-template-columns:1fr auto;gap:8px;padding:10px 0;border-bottom:1px solid var(--bd);font-size:.88rem}.it small{color:var(--mut)}.ed{display:flex;gap:6px;align-items:center}.ed input{width:auto;padding:6px 8px}.ed button{padding:6px 12px}
+.mic{width:auto;padding:0 8px;margin-left:8px;border-radius:99px;font-size:.8rem;line-height:1.7}.mic.on{background:var(--er);border-color:var(--er);color:#fff}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;margin:10px 0}.st{border:1px solid var(--bd);border-radius:10px;padding:10px;background:var(--bg)}.st b{display:block;font-size:1.3rem}.st span{font-size:.75rem;color:var(--mut)}.wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:780px;font-size:.86rem}th,td{text-align:left;padding:8px;border-bottom:1px solid var(--bd);vertical-align:top}th{color:var(--mut);font-size:.72rem;text-transform:uppercase}.note{font-size:.78rem;color:var(--mut)}
+.sf{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}.sf input{flex:1 1 200px;width:auto;padding:6px 8px}
+input:disabled,select:disabled{opacity:.5;cursor:not-allowed}
+.tabs{display:flex;gap:6px;margin:10px 0}.tabs button{flex:1}.tabs button.on{background:var(--ac);border-color:var(--ac);color:#fff;font-weight:600}
+#tab-bk .st{cursor:pointer}#tab-bk .st.on{outline:2px solid var(--ac)}#tab-bk .ed{flex-wrap:wrap;justify-content:flex-end}.tag{display:inline-block;padding:1px 8px;border-radius:99px;border:1px solid var(--bd);font-size:.75rem}
+@media(max-width:560px){#tab-bk .it{grid-template-columns:1fr}#tab-bk .ed{justify-content:flex-start}}
+.rcbox{border:1px solid var(--bd);border-radius:8px;background:var(--card);margin-top:4px;max-height:280px;overflow:auto}.rcit{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--bd);border-radius:0;padding:8px 10px;background:transparent;color:var(--tx);cursor:pointer;font-size:.86rem}.rcit:last-child{border-bottom:0}.rcit:hover{background:var(--bg)}.rcit small{display:block;color:var(--mut);margin-top:2px}.chk{display:flex;gap:6px;align-items:center;font-size:.85rem;margin:0;font-weight:400;color:var(--tx)}.chk input{width:auto}
+</style>
+</head>
+<body>
+<main>
+<h1>Form Entri IT Support</h1>
+<p class="sub">Data langsung masuk ke Google Sheet. Rekap dan tabel kasus ada di bawah.</p>
+<div class="tabs"><button type="button" id="tb-ts" class="on">Troubleshooting</button><button type="button" id="tb-bk">Backup Perangkat</button></div>
+<div id="tab-ts"><div class="msg" id="msg"></div>
+<form class="card" id="f" onsubmit="return false">
+<div class="grid">
+<div><label for="teknisi">Nama teknisi *</label><select id="teknisi" required><option value="">Pilih teknisi</option><option>Rizki</option><option>Wira</option></select></div>
+<div><label for="tanggal">Tanggal *</label><input id="tanggal" type="date" required></div>
+<div><label for="lokasi">Lokasi / Divisi</label><input id="lokasi"></div>
+<div><label for="mulai">Jam mulai<span id="mreq"></span></label><input id="mulai" type="time"><span class="note" id="jmnote">Terisi otomatis sesuai jam sekarang</span><button type="button" id="jmnow" style="display:none;padding:2px 8px;font-size:.75rem;margin-left:6px">Pakai jam sekarang</button></div>
+<div><label for="selesai">Jam selesai</label><input id="selesai" type="time"><span class="note">Jam dan tanggal selesai hanya bisa diisi jika status Selesai. Jam selesai terisi otomatis saat simpan jika dikosongkan</span></div>
+<div><label for="tglselesai">Tanggal selesai</label><input id="tglselesai" type="date"><span class="note">Kosong = sama dengan tanggal kasus jika status Selesai</span></div>
+<div><label for="user">Nama user / Divisi pelapor</label><input id="user"></div>
+<div><label for="perangkat">Perangkat / Asset ID</label><input id="perangkat"></div>
+<div><label for="kategori">Kategori</label><select id="kategori"><option>Hardware</option><option>Software</option><option>Jaringan</option><option>Akun/Akses</option><option>Printer</option><option>Email</option><option>Lainnya</option></select></div>
+<div><label for="prioritas">Prioritas</label><select id="prioritas"><option>Rendah</option><option selected>Sedang</option><option>Tinggi</option><option>Kritis</option></select></div>
+<div><label for="status">Status</label><select id="status"><option>Selesai</option><option>Dalam Proses</option><option>Pending</option><option>Eskalasi</option></select></div>
+<div class="full"><label for="masalah">Masalah / gejala / pesan error *</label><textarea id="masalah" required></textarea><div id="rc_box" class="rcbox" style="display:none"></div><div class="note" id="rc_note"></div></div>
+<div class="full"><label for="tindakan">Langkah diagnosa dan tindakan</label><textarea id="tindakan"></textarea></div>
+<div><label for="penyebab">Akar penyebab</label><textarea id="penyebab"></textarea></div>
+<div><label for="solusi">Solusi akhir</label><textarea id="solusi"></textarea></div>
+<div><label for="sparepart">Sparepart digunakan</label><input id="sparepart"></div>
+<div><label for="tindaklanjut">Tindak lanjut / pencegahan</label><input id="tindaklanjut"></div>
+</div>
+<div class="row"><label class="chk" for="rc_save"><input type="checkbox" id="rc_save"> Simpan ke daftar root cause</label><button class="p" id="save" type="submit">Simpan kasus</button><button type="reset" id="reset">Kosongkan</button></div>
+</form>
+<section class="card"><h2 style="font-size:1.05rem;margin:0 0 4px">Kasus belum selesai</h2><p class="sub">Pending, Dalam Proses, dan Eskalasi. Isi tanggal selesai, lalu tekan Tandai selesai.</p><div class="msg" id="omsg"></div><div id="olist"></div></section>
+<section class="card"><h2 style="font-size:1.05rem;margin:0 0 8px">Rekap dan tabel kasus</h2><div class="msg" id="rmsg"></div><div class="row" style="margin:0 0 10px"><label for="rf" style="margin:0">Dari</label><input id="rf" type="date" style="width:auto"><label for="rt" style="margin:0">Sampai</label><input id="rt" type="date" style="width:auto"><button id="rall" type="button">Semua tanggal</button></div><div class="stats" id="rstats"></div><div class="wrap"><table><thead><tr><th>Tanggal / jam</th><th>Teknisi</th><th>User</th><th>Perangkat</th><th>Masalah</th><th>Tindakan / solusi</th><th>Prioritas</th><th>Status</th><th>Tgl selesai</th></tr></thead><tbody id="rtb"></tbody></table></div><p class="sub" id="rempty" style="display:none">Belum ada kasus pada rentang tanggal ini.</p></section>
+<section class="card"><h2 style="font-size:1.05rem;margin:0 0 4px">Koreksi status kasus</h2><p class="sub">Cari kasus mana pun (semua tanggal), lalu ubah statusnya. Jika statusnya Selesai, isi tanggal selesai. Jika status terbuka (Pending, Dalam Proses, Eskalasi), Jam mulai wajib diisi pada kolom Mulai di baris itu.</p><div class="row" style="margin:0 0 10px"><input id="sq" type="search" placeholder="Cari kasus: tanggal, teknisi, user, perangkat, masalah, status" style="flex:1 1 260px;max-width:560px" autocomplete="off"><span class="note" id="scnt"></span></div><div class="msg" id="smsg"></div><div id="slist"></div><div class="row"><button type="button" id="smore" style="display:none">Tampilkan lebih banyak</button></div></section>
+<section class="card"><h2 style="font-size:1.05rem;margin:0 0 4px">Koreksi prioritas kasus</h2><p class="sub">Cari kasus mana pun (semua tanggal), lalu ubah prioritasnya jika salah: Rendah, Sedang, Tinggi, atau Kritis.</p><div class="row" style="margin:0 0 10px"><input id="pq" type="search" placeholder="Cari kasus: tanggal, teknisi, user, perangkat, masalah, status, prioritas" style="flex:1 1 260px;max-width:560px" autocomplete="off"><span class="note" id="pcnt"></span></div><div class="msg" id="pmsg"></div><div id="plist"></div><div class="row"><button type="button" id="pmore" style="display:none">Tampilkan lebih banyak</button></div></section>
+<section class="card"><h2 style="font-size:1.05rem;margin:0 0 4px">Koreksi tanggal kasus</h2><p class="sub">30 kasus terbaru. Jika tanggal salah, pilih tanggal yang benar lalu tekan Ubah.</p><div class="msg" id="lmsg"></div><div id="list"></div><div class="row"><button id="rl" type="button">Muat ulang daftar</button></div></section>
+<section class="card"><h2 style="font-size:1.05rem;margin:0 0 4px">Unggah report Kaspersky dan Office (.xlsx)</h2><p class="sub">Pilih satu atau beberapa file Rekap_Kaspersky_Office sekaligus (tahan Ctrl atau Shift untuk memilih banyak file). Isi tab KAV Data, KAV Office, KAV Tindak Lanjut, dan KAV Info di Google Sheet akan diganti dengan isi file ini, lalu report di halaman output dan PowerPoint ikut berubah.</p><div class="msg" id="umsg"></div><input type="file" id="ufile" accept=".xlsx,.xls" multiple><p class="sub" id="uprev" style="line-height:1.7"></p><div class="row"><button class="p" id="usave" type="button" disabled>Simpan ke Google Sheet</button></div></section>
+<section class="card"><h2 style="font-size:1.05rem;margin:0 0 4px">Daftar root cause</h2><p class="sub">Masalah umum beserta langkah diagnosa, akar penyebab, dan solusinya. Saat Anda mengetik masalah di form, saran dari daftar ini muncul otomatis. Untuk mengubah atau menghapus isi, edit langsung di tab "Root Cause" pada Google Sheet.</p><div class="row" style="margin:0 0 10px"><input id="rc_q" type="search" placeholder="Cari di daftar root cause" style="flex:1 1 260px;max-width:480px" autocomplete="off"><span class="note" id="rc_cnt"></span><button type="button" id="rc_rl">Muat ulang</button></div><div id="rc_list"></div></section>
+</div>
+<div id="tab-bk" style="display:none">
+<p class="sub">Data laptop/PC backup masuk ke tab "Backup Perangkat" di Google Sheet yang sama.</p>
+<div class="msg" id="b_msg"></div>
+<form class="card" id="b_f" onsubmit="return false"><div id="b_ebar" class="msg" style="display:none"></div><div class="grid">
+<div><label for="b_tek">Dicatat oleh *</label><select id="b_tek" required><option value="">Pilih teknisi</option><option>Rizki</option><option>Wira</option></select></div>
+<div><label for="b_jenis">Jenis *</label><select id="b_jenis"><option>Laptop</option><option>PC</option></select></div>
+<div><label for="b_ent">Entitas perusahaan *</label><select id="b_ent" required><option value="">Pilih entitas</option><option>EMP</option><option>FKG</option><option>RTU</option></select></div>
+<div><label for="b_model">Merek / model *</label><input id="b_model" required placeholder="mis. Lenovo ThinkPad E14"></div>
+<div><label for="b_serial">Serial / asset tag *</label><input id="b_serial" required><div class="note" id="b_snhint"></div></div>
+<div class="full"><label for="b_spek">Spesifikasi</label><input id="b_spek" placeholder="mis. i5 Gen 11, RAM 8 GB, SSD 256 GB, Windows 11"></div>
+<div><label for="b_status">Status *</label><select id="b_status"><option>Tersedia</option><option>Dipinjam</option><option>Dalam Perbaikan</option><option>Rusak</option><option>Dipensiunkan</option><option>Asset Dept Lain</option></select></div>
+<div><label for="b_lokasi">Lokasi simpan</label><input id="b_lokasi" placeholder="mis. Lemari IT lantai 2"></div>
+<div><label for="b_pemilik">Pemilik terakhir</label><input id="b_pemilik" placeholder="Nama pemilik atau pengguna terakhir"></div>
+<div><label for="b_dept">Dept asal</label><input id="b_dept" placeholder="Departemen pemilik sebelumnya"></div>
+<div><label for="b_layak">Kelayakan</label><select id="b_layak"><option value="">-</option><option>Layak</option><option>Tidak layak</option></select></div>
+<div><label for="b_tahun">Tahun pengadaan</label><input id="b_tahun" type="number" min="1990" max="2100" placeholder="mis. 2022"></div>
+<div><label for="b_rusak">Kerusakan</label><input id="b_rusak" placeholder="Jika ada kerusakan"></div>
+<div><label for="b_pakai"><span id="b_lpakai">Dipakai oleh</span></label><input id="b_pakai" placeholder="Nama user"></div>
+<div><label for="b_tpinjam" id="b_ltpinjam">Tanggal dipinjamkan</label><input id="b_tpinjam" type="date"></div>
+<div><label for="b_tkembali">Perkiraan kembali</label><input id="b_tkembali" type="date"></div>
+<div class="full"><label for="b_cat">Catatan (kondisi, kelengkapan, charger, dll.)</label><textarea id="b_cat"></textarea></div>
+</div><div class="row"><button class="p" id="b_save" type="button">Simpan perangkat</button><button id="b_reset" type="reset">Kosongkan</button></div></form>
+<section class="card"><h2 style="font-size:1.05rem;margin:0 0 4px">Daftar perangkat backup</h2><p class="sub">Klik kotak status untuk memfilter, atau ketik di kotak pencarian. Ubah status langsung di setiap baris.</p><div class="msg" id="b_lmsg"></div><div class="stats" id="b_stats"></div><div class="row" style="margin:10px 0"><input id="b_q" type="search" placeholder="Cari: SN, merek, jenis, entitas, pemakai, pemilik terakhir, lokasi, catatan" style="flex:1 1 280px;max-width:560px" autocomplete="off"><button type="button" id="b_qx" style="display:none">Hapus</button><span class="note" id="b_cnt"></span></div><div id="b_list"></div></section>
+</div>
+</main>
+<script>
+var SID="1KgsmANVZSkGbtZYOQwvoe4vfti_i2mFLS2nns7dqXHs",SRV="Google Sheets";
+// ===== PENGATURAN: isi dua baris ini =====
+var API_URL="GANTI_DENGAN_URL_WEB_APP_APPS_SCRIPT";   // contoh: https://script.google.com/macros/s/XXXX/exec
+var TOKEN="GANTI_DENGAN_KATA_RAHASIA_PANJANG";        // harus sama dengan TOKEN di Code.gs
+// =========================================
+function makeShim(){
+ if(!/^https:\/\/script\.google\.com\//.test(API_URL))return null;
+ return{callTool:async function(srv,tool,input){
+  var res,j;
+  try{res=await fetch(API_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({token:TOKEN,tool:tool,range:input.range,values:input.values})})}
+  catch(e){var a=new Error("network");a.code="server_unavailable";throw a}
+  try{j=await res.json()}catch(e){var b=new Error("respons tidak valid");b.code="upstream_error";throw b}
+  if(!j.ok){var c=new Error(j.error||"error");c.code=j.code||"tool_error";throw c}
+  return{payload:j.result}}}}
+var $=function(i){return document.getElementById(i)};
+var mcp=null;
+function msg(t,k){var m=$("msg");m.className="msg"+(k?" "+k:"");m.style.display=t?"block":"none";m.textContent=t||""}
+function today(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function dur(a,b){if(!a||!b)return"";var x=a.split(":"),y=b.split(":"),d=(+y[0]*60+ +y[1])-(+x[0]*60+ +x[1]);return d<0?d+1440:d}
+function tx(v){v=(v||"").trim();return/^[=+\-@]/.test(v)?"'"+v:v}
+function why(e){var c=e&&e.code;
+ if(c==="forbidden")return"Token akses tidak cocok dengan Code.gs. Hubungi admin. Data belum tersimpan.";
+ if(c==="server_not_connected"||c==="needs_reauth")return"Koneksi ke Google Sheet bermasalah. Hubungi admin. Data belum tersimpan.";
+ if(c==="approval_required"||c==="consent_required")return"Izin akses Google Sheets belum diberikan. Tekan Simpan kasus lagi dan pilih Izinkan. Data belum tersimpan.";
+ if(c==="not_in_manifest")return"Akses ke Google Sheets untuk halaman ini tidak diizinkan. Data belum tersimpan.";
+ if(c==="tool_error")return"Server Apps Script menolak permintaan ("+(e&&e.message||"")+"). Data belum tersimpan.";
+ if(c==="server_unavailable"||c==="upstream_error"||c==="cancelled")return"Google Sheets tidak merespons, jadi belum pasti tersimpan. Cek halaman output sebelum menekan Simpan lagi agar tidak terduplikasi.";
+ return"Gagal menyimpan. Coba lagi."}
+var NC=18,LIST=[];
+function pad(r){var o=[];for(var i=0;i<NC;i++)o.push(r&&r[i]!=null?String(r[i]):"");return o}
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function lm(t,k){var m=$("lmsg");m.className="msg"+(k?" "+k:"");m.style.display=t?"block":"none";m.textContent=t||""}
+function lw(e){return why(e).replace(/Data( Anda)? belum tersimpan\./,"Perubahan belum tersimpan.")}
+function vals(res){var v=res&&res.payload;if(typeof v==="string"){try{v=JSON.parse(v)}catch(e){v=null}}return(v&&v.values)||[]}
+function renderList(){
+ $("list").innerHTML=LIST.length?LIST.map(function(x){var r=x.r,ok=/^\d{4}-\d{2}-\d{2}$/.test(r[0]);
+  return'<div class="it"><div><b>'+esc(r[0])+'</b> · '+esc(r[1])+' · '+esc(r[6])+'<br><small>'+esc((r[11]||"").slice(0,90))+'</small></div><div class="ed"><input type="date" id="d'+x.n+'"'+(ok?' value="'+esc(r[0])+'"':'')+'><button type="button" data-n="'+x.n+'">Ubah</button></div></div>'}).join(""):'<p class="sub">Belum ada kasus.</p>'}
+async function loadList(){
+ if(!mcp)return;
+ try{var v=vals(await mcp.callTool(SRV,"get_values",{spreadsheetId:SID,range:"Sheet1!A1:R"},{cache:{refresh:true}}));
+  ALL=v.slice(1).map(function(r,i){return{n:i+2,r:pad(r)}}).filter(function(x){return x.r.some(Boolean)});LIST=ALL.slice().reverse().slice(0,30);renderList();renderRekap();renderOpen();renderStatus();renderPrio()}
+ catch(e){lm(lw(e),"er")}}
+$("rl").onclick=function(){lm("");loadList()};
+$("list").addEventListener("click",async function(e){
+ var b=e.target.closest("button[data-n]");if(!b)return;
+ var n=+b.getAttribute("data-n"),it=LIST.find(function(x){return x.n===n}),nd=$("d"+n).value;
+ if(!it)return;if(!nd){lm("Pilih tanggal baru terlebih dahulu.","er");return}
+ if(nd===it.r[0]){lm("Tanggal tidak berubah.");return}
+ b.disabled=true;lm("Menyimpan…");
+ try{
+  var row=pad(vals(await mcp.callTool(SRV,"get_values",{spreadsheetId:SID,range:"Sheet1!A"+n+":R"+n},{cache:{refresh:true}}))[0]);
+  if(row[0]!==it.r[0]||row[6]!==it.r[6]||row[11]!==it.r[11]){lm("Baris ini sudah berubah di sheet. Daftar dimuat ulang, silakan coba lagi.","er");await loadList();return}
+  await mcp.callTool(SRV,"update_values",{spreadsheetId:SID,range:"Sheet1!A"+n,values:[["'"+nd]]});
+  lm("Tanggal kasus diubah menjadi "+nd+".","ok");await loadList();
+ }catch(err){lm(lw(err),"er")}
+ b.disabled=false});
+function angka(s){
+ var U={nol:0,satu:1,dua:2,tiga:3,empat:4,lima:5,enam:6,tujuh:7,delapan:8,sembilan:9},S={sepuluh:10,sebelas:11,seratus:100,seribu:1000},M={belas:1,puluh:1,ratus:1,ribu:1,juta:1};
+ function isN(w){return U[w]!=null||S[w]!=null||M[w]}
+ function parse(ts){var tot=0,cur=0,u=null,i,t,v;
+  for(i=0;i<ts.length;i++){t=ts[i];
+   if(U[t]!=null){if(u!=null)return null;u=U[t]}
+   else if(t==="sepuluh")cur+=10;else if(t==="sebelas")cur+=11;else if(t==="seratus")cur+=100;else if(t==="seribu")tot+=1000;
+   else if(t==="belas"){if(u==null)return null;cur+=10+u;u=null}
+   else if(t==="puluh"){if(u==null)return null;cur+=u*10;u=null}
+   else if(t==="ratus"){if(u==null)return null;cur+=u*100;u=null}
+   else if(t==="ribu"||t==="juta"){v=cur+(u||0);if(!v)return null;tot+=v*(t==="ribu"?1000:1000000);cur=0;u=null}
+   else return null}
+  return tot+cur+(u||0)}
+ function conv(ts){var allD=ts.every(function(w){return U[w]!=null});
+  if(allD)return ts.map(function(w){return U[w]}).join("");
+  var n=parse(ts);if(n!=null)return String(n);
+  return ts.map(function(w){return U[w]!=null?String(U[w]):w}).join(" ")}
+ var tk=String(s).split(/\s+/).filter(Boolean),out=[],i=0;
+ function clean(w){return w.toLowerCase().replace(/[.,!?;:]+$/,"")}
+ while(i<tk.length){var w=clean(tk[i]);
+  if(isN(w)){var run=[w],j=i+1;
+   while(j<tk.length&&isN(clean(tk[j]))){run.push(clean(tk[j]));j++}
+   var tail=/[.,!?;:]+$/.exec(tk[j-1]),txt=conv(run);
+   if(j+1<tk.length&&clean(tk[j])==="koma"&&U[clean(tk[j+1])]!=null){var dg=[];j++;while(j<tk.length&&U[clean(tk[j])]!=null){dg.push(U[clean(tk[j])]);j++}txt+=","+dg.join("");tail=/[.,!?;:]+$/.exec(tk[j-1])}
+   out.push(txt+(tail?tail[0]:""));i=j}
+  else{out.push(tk[i]);i++}}
+ return out.join(" ")}
+(function(){
+ var SR=window.SpeechRecognition||window.webkitSpeechRecognition,cur=null,rec=null,DK=null,tgt=null;
+ function msg(t,k){if($("tab-bk").style.display==="none"){window.msg(t,k);return}var m=$("b_msg");m.className="msg"+(k?" "+k:"");m.style.display=t?"block":"none";m.textContent=t||""}
+ function lbl(b,on){b.classList.toggle("on",on);b.textContent=on?"\u23F9 Berhenti":"\uD83C\uDF99 Suara"}
+ function dmsg(c){return c==="not_granted"?"Izin dikte suara ditolak untuk halaman ini. Aktifkan lewat menu Permissions pada halaman artifact, lalu coba lagi.":c==="unavailable"?"Dikte suara tidak tersedia untuk akun ini.":c==="rate_limited"?"Terlalu banyak permintaan suara. Coba lagi sebentar lagi.":"Suara gagal diproses. Coba lagi."}
+ function stop(){if(DK&&DK.active()){DK.stop();return}if(rec){try{rec.stop()}catch(e){}}}
+ try{Promise.resolve(null).then(function(x){if(!x)return;DK=x;
+  DK.onFinal(function(e){if(!tgt)return;var v=tgt.value.replace(/\s+$/,""),t=angka(e.text.trim());if(t)tgt.value=v?v+" "+t:t});
+  DK.onState(function(e){if(e.state!=="idle")return;if(cur){lbl(cur,false);cur=null}
+   if(e.reason&&["not_granted","unavailable","rate_limited","upstream_error"].indexOf(e.reason)>-1)msg(dmsg(e.reason),"er")})}).catch(function(){})}catch(e){}
+ ["lokasi","user","perangkat","masalah","tindakan","penyebab","solusi","sparepart","tindaklanjut","b_model","b_serial","b_spek","b_lokasi","b_pakai","b_cat"].forEach(function(id){
+  var l=document.querySelector('label[for="'+id+'"]');if(!l)return;
+  var b=document.createElement("button");b.type="button";b.className="mic";b.textContent="\uD83C\uDF99 Suara";b.title="Isi dengan suara";l.appendChild(b);
+  b.onclick=function(){
+   var el=$(id);
+   if(DK){
+    if(cur===b){stop();return}
+    if(cur)lbl(cur,false);
+    cur=b;tgt=el;lbl(b,true);
+    DK.start({language:"id-ID"}).catch(function(err){if(cur===b){lbl(b,false);cur=null}if(err&&err.code!=="stopped"&&err.code!=="dismissed")msg(dmsg(err.code),"er")});
+    return}
+   if(!SR){msg("Input suara tidak didukung di browser ini. Gunakan Chrome atau Edge terbaru.","er");return}
+   if(cur===b){stop();return}
+   stop();
+   var r=new SR();r.lang="id-ID";r.interimResults=false;r.continuous=true;rec=r;cur=b;lbl(b,true);
+   r.onresult=function(ev){var t="";for(var i=ev.resultIndex;i<ev.results.length;i++)if(ev.results[i].isFinal)t+=ev.results[i][0].transcript+" ";
+    t=angka(t.trim());if(t)el.value=(el.value.trim()?el.value.trim()+" ":"")+t};
+   r.onerror=function(ev){var c=ev.error;if(c==="no-speech"||c==="aborted")return;
+    msg(c==="not-allowed"||c==="service-not-allowed"?"Mikrofon diblokir. Izinkan akses mikrofon di browser (alamat halaman harus https atau localhost).":"Suara tidak dapat dikenali ("+c+"). Coba lagi.","er")};
+   r.onend=function(){lbl(b,false);if(cur===b){cur=null;rec=null}};
+   try{r.start()}catch(e){lbl(b,false);cur=null;rec=null}
+  }});
+})();
+var ALL=[],OPEN=["Pending","Dalam Proses","Eskalasi"];
+function dur2(d1,t1,d2,t2){if(!t1||!t2)return"";var m=Math.round((new Date(d2+"T"+t2+":00")-new Date(d1+"T"+t1+":00"))/60000);return isNaN(m)?"":m}
+function tsel(d){var s=d[17]||(d[10]==="Selesai"?d[0]:"");if(!s)return'<span class="note">belum selesai</span>';var n=Math.round((new Date(s+"T00:00:00")-new Date(d[0]+"T00:00:00"))/864e5);return esc(s)+(isNaN(n)?"":'<br><span class="note">'+n+' hari</span>')}
+function om(t,k){var m=$("omsg");m.className="msg"+(k?" "+k:"");m.style.display=t?"block":"none";m.textContent=t||""}
+function renderOpen(){
+ var o=ALL.filter(function(x){return OPEN.indexOf(x.r[10])>=0}).sort(function(a,b){return a.r[0].localeCompare(b.r[0])}),td=today(),h=new Date(td+"T00:00:00");
+ $("olist").innerHTML=o.length?o.map(function(x){var d=x.r,n=Math.round((h-new Date(d[0]+"T00:00:00"))/864e5);
+  return'<div class="it"><div><b>'+esc(d[10])+'</b> · '+esc(d[0])+(isNaN(n)?'':' ('+n+' hari)')+' · '+esc(d[1])+' · '+esc(d[6])+'<br><small>'+esc((d[11]||"").slice(0,90))+'</small><div class="sf"><input id="os'+x.n+'" placeholder="Solusi" value="'+esc(d[14])+'"><input id="ot'+x.n+'" placeholder="Tindak lanjut" value="'+esc(d[16])+'"></div><div class="sf"><span class="note">Status</span><select id="ost'+x.n+'" style="flex:0 0 150px">'+OPEN.map(function(o){return'<option'+(o===d[10]?' selected':'')+'>'+o+'</option>'}).join("")+'</select><button type="button" data-ost="'+x.n+'">Ubah status</button></div></div><div class="ed"><span class="note">Jam</span><input type="time" id="om'+x.n+'" value="'+esc(d[3])+'" title="Jam mulai"><span class="note">s.d.</span><input type="time" id="oe'+x.n+'" value="'+esc(d[4])+'" title="Jam selesai"><input type="date" id="o'+x.n+'" value="'+td+'"><button type="button" data-o="'+x.n+'">Tandai selesai</button></div></div>'}).join(""):'<p class="sub">Tidak ada kasus yang belum selesai.</p>'}
+$("olist").addEventListener("click",function(e){var b=e.target.closest("button[data-ost]");if(!b)return;var n=+b.getAttribute("data-ost");stChange(n,$("ost"+n).value,om)});
+$("olist").addEventListener("click",async function(e){
+ var b=e.target.closest("button[data-o]");if(!b)return;
+ var n=+b.getAttribute("data-o"),it=ALL.find(function(x){return x.n===n}),nd=$("o"+n).value,sol=tx($("os"+n).value),tl=tx($("ot"+n).value),jm=$("om"+n).value,js=$("oe"+n).value;if(!js&&nd===today())js=nowHM();
+ if(!it)return;if(!nd){om("Pilih tanggal selesai terlebih dahulu.","er");return}
+ if(nd<it.r[0]){om("Tanggal selesai tidak boleh sebelum tanggal kasus ("+it.r[0]+").","er");return}
+ var mn=dur2(it.r[0],jm,nd,js);if(mn!==""&&mn<0){om("Jam selesai lebih awal dari jam mulai. Periksa jam atau tanggal selesai.","er");return}
+ b.disabled=true;om("Menyimpan…");
+ try{
+  var row=pad(vals(await mcp.callTool(SRV,"get_values",{spreadsheetId:SID,range:"Sheet1!A"+n+":R"+n},{cache:{refresh:true}}))[0]);
+  if(row[0]!==it.r[0]||row[6]!==it.r[6]||row[11]!==it.r[11]||row[10]!==it.r[10]){om("Baris ini sudah berubah di sheet. Daftar dimuat ulang, silakan coba lagi.","er");await loadList();return}
+  if(sol!==(row[14]||""))await mcp.callTool(SRV,"update_values",{spreadsheetId:SID,range:"Sheet1!O"+n,values:[[sol]]});
+  if(tl!==(row[16]||""))await mcp.callTool(SRV,"update_values",{spreadsheetId:SID,range:"Sheet1!Q"+n,values:[[tl]]});
+  await mcp.callTool(SRV,"update_values",{spreadsheetId:SID,range:"Sheet1!D"+n+":F"+n,values:[[jm?"'"+jm:"",js?"'"+js:"",mn]]});
+  await mcp.callTool(SRV,"update_values",{spreadsheetId:SID,range:"Sheet1!R"+n,values:[["'"+nd]]});
+  await mcp.callTool(SRV,"update_values",{spreadsheetId:SID,range:"Sheet1!K"+n,values:[["Selesai"]]});
+  om("Kasus ditandai selesai pada "+nd+".","ok");await loadList();
+ }catch(err){om(lw(err),"er")}
+ b.disabled=false});
+function rm(t,k){var m=$("rmsg");m.className="msg"+(k?" "+k:"");m.style.display=t?"block":"none";m.textContent=t||""}
+function stCell(x){var s=x.r[10];if(OPEN.indexOf(s)<0)return esc(s);return'<select class="rst" data-n="'+x.n+'" style="width:auto;padding:4px 6px;font-size:.82rem">'+OPEN.map(function(o){return'<option'+(o===s?' selected':'')+'>'+o+'</option>'}).join("")+'</select>'}
+async function stChange(n,ns,out){
+ var it=ALL.find(function(x){return x.n===n});if(!it||ns===it.r[10])return;
+ out("Menyimpan perubahan status\u2026");
+ try{
+  var row=pad(vals(await mcp.callTool(SRV,"get_values",{spreadsheetId:SID,range:"Sheet1!A"+n+":R"+n},{cache:{refresh:true}}))[0]);
+  if(row[0]!==it.r[0]||row[6]!==it.r[6]||row[11]!==it.r[11]||row[10]!==it.r[10]){out("Baris ini sudah berubah di sheet. Daftar dimuat ulang, silakan coba lagi.","er");await loadList();return}
+  await mcp.callTool(SRV,"update_values",{spreadsheetId:SID,range:"Sheet1!K"+n,values:[[ns]]});
+  out("Status diubah dari "+it.r[10]+" menjadi "+ns+".","ok");await loadList();
+ }catch(err){out(lw(err),"er");await loadList()}}
+$("rtb").addEventListener("change",function(e){var s=e.target.closest("select.rst");if(!s)return;stChange(+s.getAttribute("data-n"),s.value,rm)});
+function renderRekap(){
+ var f=$("rf").value,t=$("rt").value;
+ var r=ALL.filter(function(x){return(!f||x.r[0]>=f)&&(!t||x.r[0]<=t)}).sort(function(a,b){return(b.r[0]+b.r[3]).localeCompare(a.r[0]+a.r[3])});
+ var c={},min=0;r.forEach(function(x){c[x.r[10]]=(c[x.r[10]]||0)+1;min+=parseFloat(x.r[5])||0});
+ $("rstats").innerHTML=[["Total",r.length],["Selesai",c["Selesai"]||0],["Dalam Proses",c["Dalam Proses"]||0],["Pending",c["Pending"]||0],["Eskalasi",c["Eskalasi"]||0]].map(function(y){return'<div class="st"><b>'+y[1]+'</b><span>'+y[0]+'</span></div>'}).join("");
+ $("rtb").innerHTML=r.map(function(x){var d=x.r;return'<tr><td>'+esc(d[0])+'<br><span class="note">'+esc(d[3])+(d[4]?'–'+esc(d[4]):'')+'</span></td><td>'+esc(d[1])+'</td><td>'+esc(d[6])+'<br><span class="note">'+esc(d[2])+'</span></td><td>'+esc(d[7])+'<br><span class="note">'+esc(d[8])+'</span></td><td>'+esc(d[11])+'</td><td>'+esc(d[14]||d[12])+'</td><td>'+esc(d[9])+'</td><td>'+stCell(x)+'</td><td>'+tsel(d)+'</td></tr>'}).join("");
+ $("rempty").style.display=r.length?"none":"block"}
+$("rf").onchange=renderRekap;$("rt").onchange=renderRekap;
+$("rall").onclick=function(){$("rf").value="";$("rt").value="";renderRekap()};
+(function(){var p=function(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")},a=new Date(),b=new Date();a.setDate(a.getDate()-6);$("rf").value=p(a);$("rt").value=p(b)})();
+var STS=["Selesai","Dalam Proses","Pending","Eskalasi"];
+function sm(t,k){var m=$("smsg");m.className="msg"+(k?" "+k:"");m.style.display=t?"block":"none";m.textContent=t||""}
+var SLN=30;
+function renderStatus(){
+ var td=today(),q=($("sq").value||"").trim().toLowerCase(),qs=q?q.split(/\s+/):[];
+ var all=ALL.slice().reverse().filter(function(x){if(!qs.length)return true;var hy=[0,1,2,6,7,8,10,11,12,13,14].map(function(i){return x.r[i]}).join(" ").toLowerCase();return qs.every(function(w){return hy.indexOf(w)>-1})}),L=all.slice(0,SLN);
+ $("scnt").textContent=(q?all.length+" kasus cocok dari ":"")+ALL.length+" kasus";
+ $("smore").style.display=all.length>SLN?"":"none";$("smore").textContent="Tampilkan lebih banyak ("+(all.length-SLN)+" kasus lagi)";
+ $("slist").innerHTML=L.length?L.map(function(x){var d=x.r,sd=d[17]||(d[10]==="Selesai"?d[0]:td);
+  var opts=STS.map(function(s){return'<option'+(s===d[10]?' selected':'')+'>'+s+'</option>'}).join("");
+  return'<div class="it"><div><b>'+esc(d[0])+'</b> · '+esc(d[1])+' · '+esc(d[6])+'<br><small>'+esc((d[11]||"").slice(0,90))+'</small><div class="sf" id="sf'+x.n+'" style="display:'+(d[10]==="Selesai"?'':'none')+'"><input id="ss'+x.n+'" placeholder="Solusi" value="'+esc(d[14])+'"><input id="sk'+x.n+'" placeholder="Tindak lanjut" value="'+esc(d[16])+'"><span class="note">Jam selesai</span><input type="time" id="sj'+x.n+'" value="'+esc(d[4])+'" title="Jam selesai" style="flex:0 0 120px"></div></div><div class="ed"><span class="note">Mulai</span><input type="time" id="sm'+x.n+'" value="'+esc(d[3])+'" title="Jam mulai" style="flex:0 0 120px"><select id="st'+x.n+'" data-sn="'+x.n+'" style="width:auto;padding:6px 8px">'+opts+'</select><input type="date" id="sd'+x.n+'" value="'+esc(sd)+'" style="display:'+(d[10]==="Selesai"?'':'none')+'"><button type="button" data-s="'+x.n+'">Ubah</button></div></div>'}).join(""):'<p class="sub">'+(q?"Tidak ada kasus yang cocok.":"Belum ada kasus.")+'</p>'}
+$("slist").addEventListener("change",function(e){var i=e.target.getAttribute&&e.target.getAttribute("data-sn");if(!i)return;$("sd"+i).style.display=e.target.value==="Selesai"?"":"none";$("sf"+i).style.display=e.target.value==="Selesai"?"":"none"});
+$("slist").addEventListener("click",async function(e){
+ var b=e.target.closest("button[data-s]");if(!b)return;
+ var n=+b.getAttribute("data-s"),it=ALL.find(function(x){return x.n===n});if(!it)return;
+ var ns=$("st"+n).value,nd=$("sd"+n).value,cur=it.r[10],sol=tx($("ss"+n).value),tl=tx($("sk"+n).value),jm=$("sm"+n).value,js=$("sj"+n).value;if(ns==="Selesai"&&!js&&nd===today())js=nowHM();
+ if(ns!=="Selesai"&&!jm){sm("Isi Jam mulai (kolom Mulai di baris ini) terlebih dahulu, karena wajib untuk status "+ns+".","er");return}
+ if(ns==="Selesai"&&!nd){sm("Isi tanggal selesai terlebih dahulu.","er");return}
+ if(ns==="Selesai"&&nd<it.r[0]){sm("Tanggal selesai tidak boleh sebelum tanggal kasus ("+it.r[0]+").","er");return}
+ var mn=ns==="Selesai"?dur2(it.r[0],jm,nd,js):"";if(mn!==""&&mn<0){sm("Jam selesai lebih awal dari jam mulai. Periksa jam atau tanggal selesai.","er");return}
+ if(ns===cur&&jm===it.r[3]&&(ns!=="Selesai"||(nd===(it.r[17]||it.r[0])&&sol===it.r[14]&&tl===it.r[16]&&js===it.r[4]))){sm("Tidak ada perubahan.");return}
+ b.disabled=true;sm("Menyimpan…");
+ try{
+  var row=pad(vals(await mcp.callTool(SRV,"get_values",{spreadsheetId:SID,range:"Sheet1!A"+n+":R"+n},{cache:{refresh:true}}))[0]);
+  if(row[0]!==it.r[0]||row[6]!==it.r[6]||row[11]!==it.r[11]||row[10]!==it.r[10]){sm("Baris ini sudah berubah di sheet. Daftar dimuat ulang, silakan coba lagi.","er");await loadList();return}
+  if(ns==="Selesai"){if(sol!==(row[14]||""))await mcp.callTool(SRV,"update_values",{spreadsheetId:SID,range:"Sheet1!O"+n,values:[[sol]]});
+  if(tl!==(row[16]||""))await mcp.callTool(SRV,"update_values",{spreadsheetId:SID,range:"Sheet1!Q"+n,values:[[tl]]})}
+  if(ns==="Selesai")await mcp.callTool(SRV,"update_values",{spreadsheetId:SID,range:"Sheet1!D"+n+":F"+n,values:[[jm?"'"+jm:"",js?"'"+js:"",mn]]});
+  else await mcp.callTool(SRV,"update_values",{spreadsheetId:SID,range:"Sheet1!D"+n+":F"+n,values:[["'"+jm,"",""]]});
+  await mcp.callTool(SRV,"update_values",{spreadsheetId:SID,range:"Sheet1!R"+n,values:[[ns==="Selesai"?"'"+nd:""]]});
+  await mcp.callTool(SRV,"update_values",{spreadsheetId:SID,range:"Sheet1!K"+n,values:[[ns]]});
+  sm("Status diubah menjadi "+ns+(ns==="Selesai"?" (selesai "+nd+")":"")+".","ok");await loadList();
+ }catch(err){sm(lw(err),"er")}
+ b.disabled=false});
+$("sq").addEventListener("input",function(){SLN=30;renderStatus()});$("smore").onclick=function(){SLN+=30;renderStatus()};
+var PRI=["Rendah","Sedang","Tinggi","Kritis"],PLN=30;
+function pm(t,k){var m=$("pmsg");m.className="msg"+(k?" "+k:"");m.style.display=t?"block":"none";m.textContent=t||""}
+function renderPrio(){
+ var q=($("pq").value||"").trim().toLowerCase(),qs=q?q.split(/\s+/):[];
+ var all=ALL.slice().reverse().filter(function(x){if(!qs.length)return true;var hy=[0,1,2,6,7,8,9,10,11].map(function(i){return x.r[i]}).join(" ").toLowerCase();return qs.every(function(w){return hy.indexOf(w)>-1})}),L=all.slice(0,PLN);
+ $("pcnt").textContent=(q?all.length+" kasus cocok dari ":"")+ALL.length+" kasus";
+ $("pmore").style.display=all.length>PLN?"":"none";$("pmore").textContent="Tampilkan lebih banyak ("+(all.length-PLN)+" kasus lagi)";
+ $("plist").innerHTML=L.length?L.map(function(x){var d=x.r;
+  var opts=PRI.map(function(s){return'<option'+(s===d[9]?' selected':'')+'>'+s+'</option>'}).join("");
+  return'<div class="it"><div><b>'+esc(d[0])+'</b> \u00b7 '+esc(d[1])+' \u00b7 '+esc(d[6])+' \u00b7 <span class="tag">'+esc(d[10])+'</span><br><small>'+esc((d[11]||"").slice(0,90))+'</small></div><div class="ed"><select id="pr'+x.n+'" style="width:auto;padding:6px 8px"><option value="">(belum diisi)</option>'+opts+'</select><button type="button" data-p="'+x.n+'">Ubah</button></div></div>'}).join(""):'<p class="sub">'+(q?"Tidak ada kasus yang cocok.":"Belum ada kasus.")+'</p>'}
+$("pq").addEventListener("input",function(){PLN=30;renderPrio()});$("pmore").onclick=function(){PLN+=30;renderPrio()};
+$("plist").addEventListener("click",async function(e){
+ var b=e.target.closest("button[data-p]");if(!b)return;
+ var n=+b.getAttribute("data-p"),it=ALL.find(function(x){return x.n===n});if(!it)return;
+ var np=$("pr"+n).value;
+ if(!np){pm("Pilih prioritas terlebih dahulu.","er");return}
+ if(np===it.r[9]){pm("Prioritas tidak berubah.");return}
+ b.disabled=true;pm("Menyimpan\u2026");
+ try{
+  var row=pad(vals(await mcp.callTool(SRV,"get_values",{spreadsheetId:SID,range:"Sheet1!A"+n+":R"+n},{cache:{refresh:true}}))[0]);
+  if(row[0]!==it.r[0]||row[6]!==it.r[6]||row[11]!==it.r[11]||row[9]!==it.r[9]){pm("Baris ini sudah berubah di sheet. Daftar dimuat ulang, silakan coba lagi.","er");await loadList();return}
+  await mcp.callTool(SRV,"update_values",{spreadsheetId:SID,range:"Sheet1!J"+n,values:[[np]]});
+  pm("Prioritas diubah"+(it.r[9]?" dari "+it.r[9]:"")+" menjadi "+np+".","ok");await loadList();
+ }catch(err){pm(lw(err),"er")}
+ b.disabled=false});
+var UP=null;
+function p2(n){return String(n).padStart(2,"0")}
+function ud(v){if(v==null)return"";if(v instanceof Date){var d=new Date(v.getTime()+30000);return d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate())+" "+p2(d.getHours())+":"+p2(d.getMinutes())}return String(v).trim()}
+function um(t,k){var m=$("umsg");m.className="msg"+(k?" "+k:"");m.style.display=t?"block":"none";m.textContent=t||""}
+function utab(wb,sheet,key,cols,keyIdx){
+ var ws=wb.Sheets[sheet];if(!ws)return null;
+ var a=XLSX.utils.sheet_to_json(ws,{header:1,raw:true,cellDates:true,defval:""}),hi=-1;
+ for(var i=0;i<Math.min(a.length,10);i++)if(String(a[i][0]).trim()===key){hi=i;break}
+ if(hi<0)return null;
+ var h=a[hi].map(function(x){return String(x).trim()});
+ var ix=cols.map(function(c){var j=h.indexOf(c);if(j<0)for(var k=0;k<h.length;k++)if(h[k].indexOf(c)===0){j=k;break}return j});
+ if(ix.some(function(j){return j<0}))return null;
+ var rows=[cols];a.slice(hi+1).forEach(function(r){var o=ix.map(function(j){return ud(r[j])});if(o[keyIdx]!=="")rows.push(o)});
+ return rows}
+function udate(m){return m?m[3]+"-"+m[2]+"-"+m[1]+" "+m[4]:""}
+async function uparse(f){
+ try{
+  var wb=XLSX.read(await f.arrayBuffer(),{type:"array",cellDates:true});
+  var d=utab(wb,"Data","Entitas",["Entitas","Grup","Perangkat","Network Agent","Versi KES","Database Date","Status Update DB","Domain"],2);
+  var o=utab(wb,"Data Office","Kelompok",["Kelompok","Nama Perangkat","Last Visible","Kategori Last Visible","Sistem Operasi","Network Agent","Real-time Protection","Lokasi / Entitas","Divisi"],1);
+  var t=utab(wb,"Perlu Tindak Lanjut","Prioritas",["Prioritas","Entitas","Grup","Perangkat","Masalah"],3);
+  if(!d||d.length<2)return{name:f.name,err:"bukan file Rekap_Kaspersky_Office (sheet Data tidak ditemukan atau kosong)"};
+  var rk=wb.Sheets["Rekap"],tx=rk&&rk["A2"]?String(rk["A2"].v||""):"";
+  return{name:f.name,d:d,o:o,t:t,date:udate(/per (\d{2})\/(\d{2})\/(\d{4}) (\d{2}:\d{2})/.exec(tx)),made:udate(/dibuat otomatis (\d{2})\/(\d{2})\/(\d{4}) (\d{2}:\d{2})/.exec(tx))}
+ }catch(e){return{name:f.name,err:"file tidak dapat dibaca"}}}
+function ukey(a,b){return String(a).toLowerCase()+"|"+String(b).toLowerCase()}
+function ucmp(i){return function(x,y){for(var n=0;n<i.length;n++){var c=String(x[i[n]]).localeCompare(String(y[i[n]]));if(c)return c}return 0}}
+function umerge(list){
+ var fl=list.slice().sort(function(a,b){return(a.date+"|"+a.name).localeCompare(b.date+"|"+b.name)}),dk={},ok={},hasO=false,hasT=false,t=[];
+ fl.forEach(function(f,fi){f.d.slice(1).forEach(function(r){dk[ukey(r[0],r[2])]={r:r,fi:fi}});if(f.o){hasO=true;f.o.slice(1).forEach(function(r){ok[String(r[1]).toLowerCase()]=r})}});
+ fl.forEach(function(f,fi){if(f.t){hasT=true;f.t.slice(1).forEach(function(r){var k=ukey(r[1],r[3]);if(dk[k]&&dk[k].fi===fi)t.push(r)})}});
+ var D=Object.keys(dk).map(function(k){return dk[k].r}).sort(ucmp([0,1,2])),O=Object.keys(ok).map(function(k){return ok[k]}).sort(ucmp([0,1]));
+ t.sort(ucmp([0,1,2,3]));
+ var newest=fl.map(function(f){return f.date}).filter(Boolean).sort().pop()||"",made=fl.map(function(f){return f.made}).filter(Boolean).sort().pop()||"";
+ return{d:[fl[0].d[0]].concat(D),o:hasO?[fl.filter(function(f){return f.o})[0].o[0]].concat(O):null,t:hasT?[fl.filter(function(f){return f.t})[0].t[0]].concat(t):null,
+  inf:[["Tanggal laporan KSC",newest],["Rekap dibuat",made],["Sumber file",fl.map(function(f){return f.name}).join(", ")]]}}
+$("ufile").onchange=async function(e){
+ var fs=Array.prototype.slice.call(e.target.files||[]);UP=null;$("usave").disabled=true;$("uprev").innerHTML="";um("");
+ if(!fs.length)return;
+ if(typeof XLSX==="undefined"){um("Pustaka Excel tidak dapat dimuat. Muat ulang halaman lalu coba lagi.","er");return}
+ um("Membaca "+fs.length+" file\u2026");
+ var res=[];for(var i=0;i<fs.length;i++)res.push(await uparse(fs[i]));
+ var ok=res.filter(function(r){return!r.err});
+ var lines=res.map(function(r){return"\u2022 "+esc(r.name)+": "+(r.err?'<b style="color:var(--er)">dilewati, '+esc(r.err)+'</b>':(r.d.length-1)+" perangkat Kaspersky"+(r.o?", "+(r.o.length-1)+" Office":"")+(r.t?", "+(r.t.length-1)+" tindak lanjut":"")+(r.date?", laporan KSC "+esc(r.date):""))});
+ if(!ok.length){$("uprev").innerHTML=lines.join("<br>");um("Tidak ada file yang valid. Sheet tidak diubah.","er");return}
+ UP=umerge(ok);um("");
+ $("uprev").innerHTML=lines.join("<br>")+"<br><b>Hasil gabungan: "+(UP.d.length-1)+" perangkat Kaspersky"+(UP.o?", "+(UP.o.length-1)+" Office":"")+(UP.t?", "+(UP.t.length-1)+" perlu tindak lanjut":"")+(UP.inf[0][1]?". Tanggal laporan KSC terbaru: "+esc(UP.inf[0][1]):"")+".</b>"+(ok.length>1?"<br>Jika satu perangkat ada di beberapa file, data dari laporan paling baru yang dipakai.":"");
+ $("usave").disabled=false};
+async function uwrite(tab,cols,rows){
+ var cur=vals(await mcp.callTool(SRV,"get_values",{spreadsheetId:SID,range:"'"+tab+"'!A1:A"},{cache:{refresh:true}})),n=Math.max(rows.length,cur.length);
+ var out=rows.map(function(r,i){return i===0?r:r.map(function(c){return c===""?"":"'"+c})});
+ while(out.length<n)out.push(new Array(cols).fill(""));
+ await mcp.callTool(SRV,"update_values",{spreadsheetId:SID,range:"'"+tab+"'!A1:"+String.fromCharCode(64+cols)+n,values:out})}
+$("usave").onclick=async function(){
+ if(!UP)return;
+ if(!mcp){um("Alamat penghubung Google Sheet belum tersedia.","er");return}
+ $("usave").disabled=true;um("Menyimpan ke Google Sheet\u2026 mohon tunggu beberapa detik.");
+ try{
+  await uwrite("KAV Data",8,UP.d);
+  if(UP.o)await uwrite("KAV Office",9,UP.o);
+  if(UP.t)await uwrite("KAV Tindak Lanjut",5,UP.t);
+  await mcp.callTool(SRV,"update_values",{spreadsheetId:SID,range:"'KAV Info'!A1:B3",values:UP.inf.map(function(r){return[r[0],r[1]?"'"+r[1]:""]})});
+  um("Report tersimpan: "+(UP.d.length-1)+" perangkat Kaspersky"+(UP.o?", "+(UP.o.length-1)+" perangkat Office":"")+(UP.t?", "+(UP.t.length-1)+" perangkat perlu tindak lanjut":"")+". Halaman output dan PowerPoint memakai data baru dalam sekitar 1 menit.","ok");
+  UP=null;$("ufile").value="";$("uprev").innerHTML="";
+ }catch(err){um(lw(err)+" Sebagian tab mungkin sudah terganti; unggah ulang file yang sama.","er");$("usave").disabled=false}};
+$("tanggal").value=today();
+try{var n=localStorage.getItem("teknisi");if(n)$("teknisi").value=n}catch(e){}
+var RC=[],RCF=[],RCT=null,STOP={yang:1,dan:1,dari:1,pada:1,untuk:1,dengan:1,karena:1,tidak:1,belum:1,sudah:1,user:1,akan:1,saat:1,juga:1,atau:1,ini:1,itu:1,ada:1,bisa:1,dapat:1,jadi:1,lagi:1,oleh:1,adalah:1,tetapi:1,sedang:1,masih:1,mau:1,minta:1};
+function rcp(r){var o=[];for(var i=0;i<7;i++)o.push(r&&r[i]!=null?String(r[i]):"");return o}
+function rcut(s,n){s=String(s||"");return s.length>n?s.slice(0,n-1)+"\u2026":s}
+function rcToks(s){return String(s).toLowerCase().replace(/[^a-z0-9.\-\s]/g," ").split(/\s+/).filter(function(w){return w.length>=3&&!STOP[w]})}
+function rcKeys(s){var seen={},o=[];rcToks(s).forEach(function(w){if(w.length>=4&&!seen[w]&&o.length<8){seen[w]=1;o.push(w)}});return o.join(", ")}
+function rcFind(q){var qt=rcToks(q);if(!qt.length)return[];var need=qt.length>=3?2:1;
+ return RC.map(function(r,i){var kw=r[1].toLowerCase(),ms=r[2].toLowerCase(),ot=(r[3]+" "+r[4]+" "+r[5]).toLowerCase(),sc=0,hit=0;
+  qt.forEach(function(t){var h=false;if(kw.indexOf(t)>-1){sc+=3;h=true}if(ms.indexOf(t)>-1){sc+=2;h=true}if(ot.indexOf(t)>-1){sc+=1;h=true}if(h)hit++});
+  for(var k=0;k<qt.length-1;k++){var ph=qt[k]+" "+qt[k+1];if(kw.indexOf(ph)>-1||ms.indexOf(ph)>-1)sc+=3}
+  return{i:i,sc:sc,hit:hit}}).filter(function(x){return x.sc>=3&&x.hit>=need}).sort(function(a,b){return b.sc-a.sc}).slice(0,6)}
+function rcShow(){var q=$("masalah").value,box=$("rc_box");
+ if(q.trim().length<3||!RC.length){box.style.display="none";box.innerHTML="";return}
+ RCF=rcFind(q);
+ if(!RCF.length){box.style.display="none";box.innerHTML="";return}
+ box.innerHTML='<div class="note" style="padding:6px 10px">Saran dari daftar root cause. Pilih satu untuk mengisi langkah diagnosa, akar penyebab, solusi, dan tindak lanjut:</div>'+RCF.map(function(x,k){var r=RC[x.i];return'<button type="button" class="rcit" data-k="'+k+'"><b>'+esc(r[2])+'</b> <span class="tag">'+esc(r[0])+'</span><small>Diagnosa: '+esc(rcut(r[3],110))+'</small><small>Penyebab: '+esc(rcut(r[4],110))+'</small></button>'}).join("");
+ box.style.display="block"}
+function rcApply(r){
+ var skip=[];[["tindakan",3,"Langkah diagnosa"],["penyebab",4,"Akar penyebab"],["solusi",5,"Solusi"],["tindaklanjut",6,"Tindak lanjut"]].forEach(function(m){var el=$(m[0]);if(!r[m[1]])return;if(el.value.trim()){skip.push(m[2]);return}el.value=r[m[1]]});
+ var kt=$("kategori");for(var i=0;i<kt.options.length;i++)if(kt.options[i].text===r[0]){kt.value=kt.options[i].value;break}
+ $("rc_note").textContent="Terisi dari daftar root cause: "+r[2]+(skip.length?". Tidak ditimpa karena sudah terisi: "+skip.join(", ")+".":".");
+ $("rc_box").style.display="none"}
+function rcRender(){var q=($("rc_q").value||"").trim().toLowerCase(),qs=q?q.split(/\s+/):[];
+ var L=RC.filter(function(r){if(!qs.length)return true;var h=r.join(" ").toLowerCase();return qs.every(function(w){return h.indexOf(w)>-1})});
+ $("rc_cnt").textContent=(q?L.length+" dari ":"")+RC.length+" entri";
+ $("rc_list").innerHTML=L.length?L.map(function(r){return'<div class="it" style="display:block"><b>'+esc(r[2])+'</b> <span class="tag">'+esc(r[0])+'</span><br><small>Kata kunci: '+esc(r[1])+'</small><br><small>Diagnosa: '+esc(r[3])+'</small><br><small>Akar penyebab: '+esc(r[4])+'</small><br><small>Solusi: '+esc(r[5])+'</small>'+(r[6]?'<br><small>Tindak lanjut: '+esc(r[6])+'</small>':'')+'</div>'}).join(""):'<p class="sub">Tidak ada entri yang cocok.</p>'}
+async function rcLoad(){if(!mcp)return;
+ try{RC=vals(await mcp.callTool(SRV,"get_values",{spreadsheetId:SID,range:"'Root Cause'!A1:G"},{cache:{refresh:true}})).slice(1).map(rcp).filter(function(r){return r[2]});rcRender();rcShow()}
+ catch(e){$("rc_cnt").textContent="Daftar root cause tidak dapat dimuat (cek tab Root Cause di sheet)."}}
+async function rcAfter(w){if(!w)return;
+ var nm=function(s){return String(s).toLowerCase().replace(/^'/,"").replace(/\s+/g," ").trim()};
+ if(RC.some(function(r){return nm(r[2])===nm(w[2])})){msg("Kasus tersimpan. Masalah ini sudah ada di daftar root cause, jadi tidak ditambahkan lagi.","ok");return}
+ try{await mcp.callTool(SRV,"append_values",{spreadsheetId:SID,range:"'Root Cause'!A1",values:[w]});msg("Kasus tersimpan dan ditambahkan ke daftar root cause.","ok");$("rc_save").checked=false;rcLoad()}
+ catch(e){msg("Kasus tersimpan, tetapi gagal menambahkan ke daftar root cause.","er")}}
+$("masalah").addEventListener("input",function(){clearTimeout(RCT);RCT=setTimeout(rcShow,150)});
+$("masalah").addEventListener("keydown",function(e){if(e.key==="Escape")$("rc_box").style.display="none"});
+$("rc_box").addEventListener("click",function(e){var b=e.target.closest(".rcit");if(!b)return;var x=RCF[+b.getAttribute("data-k")];if(x)rcApply(RC[x.i])});
+document.addEventListener("click",function(e){if(!e.target.closest("#rc_box")&&e.target.id!=="masalah")$("rc_box").style.display="none"});
+$("rc_q").addEventListener("input",rcRender);$("rc_rl").onclick=rcLoad;
+
+var jmAuto=true;
+function nowHM(){var d=new Date();return p2(d.getHours())+":"+p2(d.getMinutes())}
+function jmTick(){if(jmAuto&&!$("mulai").disabled)$("mulai").value=nowHM()}
+function jmUI(){$("jmnote").textContent=jmAuto?"Terisi otomatis sesuai jam sekarang":"Diisi manual";$("jmnow").style.display=jmAuto?"none":"inline-block"}
+$("mulai").addEventListener("input",function(){jmAuto=false;jmUI()});
+$("jmnow").onclick=function(){jmAuto=true;jmUI();jmTick()};
+setInterval(jmTick,1000);
+function jamLock(){var fin=$("status").value==="Selesai";["selesai","tglselesai"].forEach(function(i){$(i).disabled=!fin;if(!fin)$(i).value=""});$("mulai").disabled=false;$("mulai").required=!fin;$("mreq").textContent=fin?"":" *";if(fin||!$("mulai").value)jmAuto=true;jmUI();jmTick()}
+$("status").onchange=jamLock;jamLock();
+$("reset").onclick=function(){setTimeout(function(){$("tanggal").value=today();jamLock()},0)};
+$("save").onclick=async function(){
+ var f=$("f");if(!f.reportValidity())return;
+ if(!mcp){msg("Alamat Web App Apps Script (API_URL) belum diisi di file ini.","er");return}
+ var g=function(i){return $(i).value.trim()};
+ if($("status").value!=="Selesai"&&!g("mulai")){msg("Jam mulai wajib diisi untuk status "+$("status").value+".","er");return}
+ if($("status").value==="Selesai"&&!g("selesai")&&(g("tglselesai")||g("tanggal"))===today())$("selesai").value=nowHM();
+ var dm=dur2(g("tanggal"),g("mulai"),g("tglselesai")||g("tanggal"),g("selesai"));if(dm!==""&&dm<0){msg("Jam selesai lebih awal dari jam mulai. Periksa jam atau tanggal selesai.","er");return}
+ var row=["'"+g("tanggal"),g("teknisi"),tx(g("lokasi")),g("mulai")?"'"+g("mulai"):"",g("selesai")?"'"+g("selesai"):"",dm,tx(g("user")),tx(g("perangkat")),g("kategori"),g("prioritas"),g("status"),tx(g("masalah")),tx(g("tindakan")),tx(g("penyebab")),tx(g("solusi")),tx(g("sparepart")),tx(g("tindaklanjut")),g("status")==="Selesai"?"'"+(g("tglselesai")||g("tanggal")):""];
+ try{localStorage.setItem("teknisi",g("teknisi"))}catch(e){}
+ var rcw=($("rc_save").checked&&(g("tindakan")||g("penyebab")||g("solusi")))?[g("kategori"),rcKeys(g("masalah")),tx(g("masalah")),tx(g("tindakan")),tx(g("penyebab")),tx(g("solusi")),tx(g("tindaklanjut"))]:null;
+ $("save").disabled=true;msg("Menyimpan…");
+ try{
+  await mcp.callTool(SRV,"append_values",{spreadsheetId:SID,range:"Sheet1!A1",values:[row]});
+  ["lokasi","mulai","selesai","tglselesai","user","perangkat","masalah","tindakan","penyebab","solusi","sparepart","tindaklanjut"].forEach(function(i){$(i).value=""});jmAuto=true;jmUI();jmTick();
+  msg("Kasus tersimpan ke Google Sheet.","ok");loadList();$("rc_note").textContent="";$("rc_box").style.display="none";rcAfter(rcw);
+ }catch(e){msg(why(e),"er")}
+ $("save").disabled=false};
+(function(){
+var TAB="'Backup Perangkat'!",BST=["Tersedia","Dipinjam","Dalam Perbaikan","Rusak","Dipensiunkan","Asset Dept Lain"],ENT=["EMP","FKG","RTU"],BA=[],FLT="",ED=0,EDN=0;
+function bp(r){var o=[];for(var i=0;i<19;i++)o.push(r&&r[i]!=null?String(r[i]):"");return o}
+function sh(id,t,k){var m=$(id);m.className="msg"+(k?" "+k:"");m.style.display=t?"block":"none";m.textContent=t||""}
+function tab(k){["ts","bk"].forEach(function(t){$("tab-"+t).style.display=t===k?"":"none";$("tb-"+t).classList.toggle("on",t===k)})}
+$("tb-ts").onclick=function(){tab("ts")};$("tb-bk").onclick=function(){tab("bk")};
+function lock(){var d=$("b_status").value==="Dipinjam";$("b_pakai").required=d;$("b_tpinjam").required=d;$("b_lpakai").textContent="Dipakai oleh"+(d?" *":"");$("b_ltpinjam").textContent="Tanggal dipinjamkan"+(d?" *":"");if(d&&!$("b_tpinjam").value)$("b_tpinjam").value=today()}
+$("b_status").onchange=lock;
+try{var tk=localStorage.getItem("teknisi");if(tk)$("b_tek").value=tk}catch(e){}
+$("b_reset").onclick=function(){cancelEdit();setTimeout(lock,0)};
+async function load(){
+ if(!mcp)return;
+ try{var v=vals(await mcp.callTool(SRV,"get_values",{spreadsheetId:SID,range:TAB+"A1:S"},{cache:{refresh:true}}));
+  BA=v.slice(1).map(function(r,i){return{n:i+2,r:bp(r)}}).filter(function(x){return x.r.some(Boolean)});render();snHint();sh("b_lmsg","")}
+ catch(e){sh("b_lmsg","Gagal memuat daftar. Pastikan tab Backup Perangkat ada di Google Sheet.","er")}}
+window.bkLoad=load;
+function render(){
+ var c={};BA.forEach(function(x){c[x.r[6]]=(c[x.r[6]]||0)+1});
+ $("b_stats").innerHTML='<div class="st'+(FLT?"":" on")+'" data-f=""><b>'+BA.length+'</b><span>Semua</span></div>'+BST.map(function(s){return'<div class="st'+(FLT===s?" on":"")+'" data-f="'+s+'"><b>'+(c[s]||0)+'</b><span>'+s+'</span></div>'}).join("");
+ var q=($("b_q").value||"").trim().toLowerCase(),qs=q?q.split(/\s+/):[];
+ var L=BA.filter(function(x){if(FLT&&x.r[6]!==FLT)return false;if(!qs.length)return true;var hay=[2,3,4,5,6,7,8,11,13,14,15,16,17,18].map(function(i){return x.r[i]}).join(" ").toLowerCase();return qs.every(function(w){return hay.indexOf(w)>-1})}).slice().reverse();
+ $("b_cnt").textContent=(q||FLT)?L.length+" dari "+BA.length+" perangkat":"";$("b_qx").style.display=q?"":"none";
+ $("b_list").innerHTML=L.length?L.map(function(x){var r=x.r,d=r[6]==="Dipinjam";
+  return'<div class="it"><div><b>'+esc(r[3])+'</b> · '+esc(r[2])+' · <span class="tag">'+esc(r[6])+'</span>'+(r[13]?' · <span class="tag">'+esc(r[13])+'</span>':'')+(r[16]?' · <span class="tag">'+esc(r[16])+'</span>':'')+'<br><small>SN: '+esc(r[4])+(r[7]?' · '+esc(r[7]):'')+(d?' · dipakai '+esc(r[8])+' sejak '+esc(r[9])+(r[10]?', kembali '+esc(r[10]):''):'')+'</small>'+(r[5]?'<br><small>'+esc(r[5])+'</small>':'')+(r[14]?'<br><small>Pemilik terakhir: '+esc(r[14])+'</small>':'')+((r[15]||r[17])?'<br><small>'+(r[15]?'Dept asal: '+esc(r[15]):'')+(r[15]&&r[17]?' · ':'')+(r[17]?'Tahun pengadaan: '+esc(r[17]):'')+'</small>':'')+(r[18]?'<br><small>Kerusakan: '+esc(r[18])+'</small>':'')+(r[11]?'<br><small>Catatan: '+esc(r[11])+'</small>':'')+'</div><div class="ed"><select id="bs'+x.n+'">'+BST.map(function(s){return'<option'+(s===r[6]?' selected':'')+'>'+s+'</option>'}).join("")+'</select><span id="bw'+x.n+'" style="display:'+(d?'inline-flex':'none')+';gap:6px;flex-wrap:wrap;align-items:center"><input id="bu'+x.n+'" placeholder="Dipakai oleh" value="'+esc(r[8])+'"><label class="note" style="display:inline-flex;gap:4px;align-items:center;margin:0">Dipinjam <input type="date" id="bt'+x.n+'" value="'+esc(r[9]||today())+'"></label><label class="note" style="display:inline-flex;gap:4px;align-items:center;margin:0">Kembali <input type="date" id="bk'+x.n+'" value="'+esc(r[10])+'"></label></span><button type="button" data-bn="'+x.n+'">Ubah</button><button type="button" data-be="'+x.n+'">Edit data</button></div>'+(ED===x.n?edform(x):'')+'</div>'}).join(""):'<p class="sub">Belum ada perangkat'+(FLT?' dengan status '+FLT:'')+(q?' yang cocok dengan "'+esc(q)+'"':'')+'.</p>'}
+$("b_stats").addEventListener("click",function(e){var b=e.target.closest(".st");if(!b)return;FLT=b.getAttribute("data-f");render()});
+$("b_q").addEventListener("input",render);$("b_qx").onclick=function(){$("b_q").value="";render();$("b_q").focus()};
+$("b_list").addEventListener("change",function(e){var i=e.target.id;if(i&&i.slice(0,2)==="bs")$("bw"+i.slice(2)).style.display=e.target.value==="Dipinjam"?"inline-flex":"none"});
+$("b_list").addEventListener("click",async function(e){
+ var b=e.target.closest("button[data-bn]");if(!b)return;
+ var n=+b.getAttribute("data-bn"),it=BA.find(function(x){return x.n===n});if(!it)return;
+ var ns=$("bs"+n).value,us=tx($("bu"+n).value),tp=$("bt"+n).value,tk=$("bk"+n).value;
+ if(ns===it.r[6]&&(ns!=="Dipinjam"||(us===it.r[8]&&tp===it.r[9]&&tk===it.r[10]))){sh("b_lmsg","Tidak ada perubahan.");return}
+ if(ns==="Dipinjam"&&(!us||!tp)){sh("b_lmsg","Isi nama pemakai dan tanggal dipinjamkan untuk status Dipinjam.","er");return}
+ if(ns==="Dipinjam"&&tk&&tk<tp){sh("b_lmsg","Perkiraan kembali tidak boleh sebelum tanggal dipinjamkan.","er");return}
+ b.disabled=true;sh("b_lmsg","Menyimpan…");
+ try{
+  var row=bp(vals(await mcp.callTool(SRV,"get_values",{spreadsheetId:SID,range:TAB+"A"+n+":S"+n},{cache:{refresh:true}}))[0]);
+  if(row[4]!==it.r[4]||row[3]!==it.r[3]){sh("b_lmsg","Baris ini sudah berubah di sheet. Daftar dimuat ulang, silakan coba lagi.","er");await load();return}
+  var was=row[6]==="Dipinjam";
+  if(ns==="Dipinjam")await mcp.callTool(SRV,"update_values",{spreadsheetId:SID,range:TAB+"I"+n+":K"+n,values:[[us,"'"+tp,tk?"'"+tk:""]]});
+  else await mcp.callTool(SRV,"update_values",{spreadsheetId:SID,range:TAB+"I"+n+":K"+n,values:[["","",""]]});
+  await mcp.callTool(SRV,"update_values",{spreadsheetId:SID,range:TAB+"G"+n,values:[[ns]]});
+  sh("b_lmsg","Status "+it.r[3]+" diubah menjadi "+ns+".","ok");await load();
+ }catch(err){sh("b_lmsg",why(err).replace(/Data( Anda)? belum tersimpan\./,"Perubahan belum tersimpan."),"er")}
+ b.disabled=false});
+function findSN(v){v=v.trim().toLowerCase();if(!v)return null;return BA.find(function(x){return x.r[4].trim().toLowerCase()===v})||null}
+function snHint(){var h=$("b_snhint"),it=EDN?null:findSN($("b_serial").value);h.textContent="";if(!it)return;
+ h.appendChild(document.createTextNode("SN terdaftar: "+it.r[3]+", status "+it.r[6]+". "));
+ var b=document.createElement("button");b.type="button";b.className="mic";b.textContent="Muat untuk diubah";b.onclick=function(){loadEdit(it)};h.appendChild(b)}
+$("b_serial").addEventListener("input",snHint);
+function ebar(){var e=$("b_ebar");e.textContent="";e.style.display=EDN?"block":"none";$("b_save").textContent=EDN?"Simpan perubahan":"Simpan perangkat";if(!EDN)return;
+ var it=BA.find(function(x){return x.n===EDN});e.appendChild(document.createTextNode("Mengubah perangkat SN "+(it?it.r[4]:"")+". Ubah status atau data lain, lalu tekan Simpan perubahan. "));
+ var b=document.createElement("button");b.type="button";b.className="mic";b.textContent="Batal ubah";b.onclick=cancelEdit;e.appendChild(b)}
+function loadEdit(it){var r=it.r;EDN=it.n;
+ $("b_jenis").value=r[2]||"Laptop";$("b_model").value=r[3];$("b_serial").value=r[4];$("b_spek").value=r[5];$("b_status").value=r[6]||"Tersedia";
+ $("b_lokasi").value=r[7];$("b_pakai").value=r[8];$("b_tpinjam").value=r[9];$("b_tkembali").value=r[10];$("b_cat").value=r[11];$("b_ent").value=r[13]||"";$("b_pemilik").value=r[14];$("b_dept").value=r[15];$("b_layak").value=r[16];$("b_tahun").value=r[17];$("b_rusak").value=r[18];
+ lock();ebar();snHint();sh("b_msg","");$("b_f").scrollIntoView({behavior:"smooth",block:"start"})}
+function cancelEdit(){if(!EDN)return;EDN=0;["model","serial","spek","lokasi","pemilik","dept","layak","tahun","rusak","pakai","tpinjam","tkembali","cat"].forEach(function(i){$("b_"+i).value=""});$("b_ent").value="";lock();ebar();snHint()}
+async function saveEdit(g,st){
+ var n=EDN,it=BA.find(function(x){return x.n===n});if(!it){cancelEdit();return}
+ var sn=g("serial").toLowerCase();
+ if(BA.some(function(x){return x.n!==n&&x.r[4].trim().toLowerCase()===sn})){sh("b_msg","Serial / asset tag ini sudah dipakai perangkat lain.","er");return}
+ var d=st==="Dipinjam";$("b_save").disabled=true;sh("b_msg","Menyimpan…");
+ try{
+  var row=bp(vals(await mcp.callTool(SRV,"get_values",{spreadsheetId:SID,range:TAB+"A"+n+":S"+n},{cache:{refresh:true}}))[0]);
+  if(row[4]!==it.r[4]||row[3]!==it.r[3]){cancelEdit();sh("b_msg","Baris ini sudah berubah di sheet. Daftar dimuat ulang, silakan muat ulang perangkatnya.","er");await load();$("b_save").disabled=false;return}
+  await mcp.callTool(SRV,"update_values",{spreadsheetId:SID,range:TAB+"C"+n+":K"+n,values:[[g("jenis"),tx(g("model")),tx(g("serial")),tx(g("spek")),st,tx(g("lokasi")),d?tx(g("pakai")):"",d?"'"+g("tpinjam"):"",d&&g("tkembali")?"'"+g("tkembali"):""]]});
+  await mcp.callTool(SRV,"update_values",{spreadsheetId:SID,range:TAB+"L"+n,values:[[tx(g("cat"))]]});
+  await mcp.callTool(SRV,"update_values",{spreadsheetId:SID,range:TAB+"N"+n+":O"+n,values:[[g("ent"),tx(g("pemilik"))]]});
+  await mcp.callTool(SRV,"update_values",{spreadsheetId:SID,range:TAB+"P"+n+":S"+n,values:[[tx(g("dept")),g("layak"),g("tahun"),tx(g("rusak"))]]});
+  var sv=g("serial");cancelEdit();sh("b_msg","Data SN "+sv+" diperbarui. Status: "+st+".","ok");await load();
+ }catch(e){sh("b_msg",why(e).replace(/Data( Anda)? belum tersimpan\./,"Perubahan belum tersimpan."),"er")}
+ $("b_save").disabled=false}
+function edform(x){var r=x.r;return'<div class="grid" style="grid-column:1/-1;margin-top:6px"><div><label>Jenis</label><select id="ej"><option'+(r[2]==="Laptop"?" selected":"")+'>Laptop</option><option'+(r[2]==="PC"?" selected":"")+'>PC</option></select></div><div><label>Entitas</label><select id="een"><option value="">-</option>'+ENT.map(function(s){return'<option'+(s===r[13]?" selected":"")+'>'+s+'</option>'}).join("")+'</select></div><div><label>Merek / model *</label><input id="em" value="'+esc(r[3])+'"></div><div><label>Serial / asset tag *</label><input id="es" value="'+esc(r[4])+'"></div><div class="full"><label>Spesifikasi</label><input id="ep" value="'+esc(r[5])+'"></div><div><label>Lokasi simpan</label><input id="el" value="'+esc(r[7])+'"></div><div><label>Pemilik terakhir</label><input id="eo" value="'+esc(r[14])+'"></div><div><label>Dept asal</label><input id="edp" value="'+esc(r[15])+'"></div><div><label>Kelayakan</label><select id="ely"><option value="">-</option><option'+(r[16]==="Layak"?" selected":"")+'>Layak</option><option'+(r[16]==="Tidak layak"?" selected":"")+'>Tidak layak</option></select></div><div><label>Tahun pengadaan</label><input id="eth" type="number" value="'+esc(r[17])+'"></div><div><label>Kerusakan</label><input id="erk" value="'+esc(r[18])+'"></div><div class="full"><label>Catatan</label><input id="ec" value="'+esc(r[11])+'"></div><div class="full" style="display:flex;gap:8px"><button class="p" type="button" data-bsv="'+x.n+'">Simpan perubahan</button><button type="button" data-bcx="1">Batal</button></div></div>'}
+$("b_list").addEventListener("click",async function(e){
+ var b=e.target.closest("button[data-be],button[data-bsv],button[data-bcx]");if(!b)return;
+ if(b.hasAttribute("data-bcx")){ED=0;render();return}
+ if(b.hasAttribute("data-be")){ED=+b.getAttribute("data-be");render();return}
+ var n=+b.getAttribute("data-bsv"),it=BA.find(function(x){return x.n===n});if(!it)return;
+ var jn=$("ej").value,en=$("een").value,ow=tx($("eo").value),dp=tx($("edp").value),ly=$("ely").value,tg=$("eth").value.trim(),rk=tx($("erk").value),md=$("em").value.trim(),sn=$("es").value.trim();
+ if(!md||!sn){sh("b_lmsg","Merek / model dan serial wajib diisi.","er");return}
+ if(BA.some(function(x){return x.n!==n&&x.r[4].trim().toLowerCase()===sn.toLowerCase()})){sh("b_lmsg","Serial / asset tag ini sudah dipakai perangkat lain.","er");return}
+ b.disabled=true;sh("b_lmsg","Menyimpan…");
+ try{
+  var row=bp(vals(await mcp.callTool(SRV,"get_values",{spreadsheetId:SID,range:TAB+"A"+n+":S"+n},{cache:{refresh:true}}))[0]);
+  if(row[4]!==it.r[4]||row[3]!==it.r[3]){ED=0;sh("b_lmsg","Baris ini sudah berubah di sheet. Daftar dimuat ulang, silakan coba lagi.","er");await load();return}
+  await mcp.callTool(SRV,"update_values",{spreadsheetId:SID,range:TAB+"C"+n+":F"+n,values:[[jn,tx(md),tx(sn),tx($("ep").value)]]});
+  await mcp.callTool(SRV,"update_values",{spreadsheetId:SID,range:TAB+"H"+n,values:[[tx($("el").value)]]});
+  await mcp.callTool(SRV,"update_values",{spreadsheetId:SID,range:TAB+"N"+n+":O"+n,values:[[en,ow]]});
+  await mcp.callTool(SRV,"update_values",{spreadsheetId:SID,range:TAB+"P"+n+":S"+n,values:[[dp,ly,tg,rk]]});
+  await mcp.callTool(SRV,"update_values",{spreadsheetId:SID,range:TAB+"L"+n,values:[[tx($("ec").value)]]});
+  ED=0;sh("b_lmsg","Data "+md+" diperbarui.","ok");await load();
+ }catch(err){sh("b_lmsg",why(err).replace(/Data( Anda)? belum tersimpan\./,"Perubahan belum tersimpan."),"er")}
+ b.disabled=false});
+$("b_save").onclick=async function(){
+ if(!$("b_f").reportValidity())return;
+ if(!mcp){sh("b_msg","Alamat Web App Apps Script (API_URL) belum diisi di file ini.","er");return}
+ var g=function(i){return $("b_"+i).value.trim()},st=g("status");
+ if(st==="Dipinjam"&&(!g("pakai")||!g("tpinjam"))){sh("b_msg","Isi nama pemakai dan tanggal dipinjamkan untuk status Dipinjam.","er");return}
+ if(g("tkembali")&&g("tpinjam")&&g("tkembali")<g("tpinjam")){sh("b_msg","Perkiraan kembali tidak boleh sebelum tanggal dipinjamkan.","er");return}
+ if(EDN){await saveEdit(g,st);return}
+ var sn=g("serial").toLowerCase();
+ if(BA.some(function(x){return x.r[4].trim().toLowerCase()===sn})){sh("b_msg","Serial / asset tag ini sudah terdata. Tekan Muat untuk diubah di bawah kolom serial untuk mengubah statusnya.","er");return}
+ var d=st==="Dipinjam",row=["'"+today(),g("tek"),g("jenis"),tx(g("model")),tx(g("serial")),tx(g("spek")),st,tx(g("lokasi")),d?tx(g("pakai")):"",d?"'"+g("tpinjam"):"",d&&g("tkembali")?"'"+g("tkembali"):"",tx(g("cat")),"",g("ent"),tx(g("pemilik")),tx(g("dept")),g("layak"),g("tahun"),tx(g("rusak"))];
+ try{localStorage.setItem("teknisi",g("tek"))}catch(e){}
+ $("b_save").disabled=true;sh("b_msg","Menyimpan…");
+ try{
+  await mcp.callTool(SRV,"append_values",{spreadsheetId:SID,range:TAB+"A1",values:[row]});
+  ["model","serial","spek","lokasi","pemilik","dept","layak","tahun","rusak","pakai","tpinjam","tkembali","cat"].forEach(function(i){$("b_"+i).value=""});lock();
+  sh("b_msg","Perangkat tersimpan ke Google Sheet.","ok");load();
+ }catch(e){sh("b_msg",why(e),"er")}
+ $("b_save").disabled=false};
+lock();
+})();
+(async function(){try{mcp=makeShim()}catch(e){mcp=null}
+ if(!mcp)msg("Alamat Web App Apps Script (API_URL) belum diisi di file ini.","er");else{loadList();rcLoad();if(window.bkLoad)bkLoad()}})();
+</script>
+</body>
+</html>
